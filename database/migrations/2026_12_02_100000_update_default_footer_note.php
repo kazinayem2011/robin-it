@@ -13,7 +13,7 @@ return new class extends Migration
 {
     private const OLD_DEFAULT = 'Built with Precision & Care.';
 
-    private const NEW_DEFAULT = 'Built by https://softwarestore.dev/';
+    private const NEW_DEFAULT = 'Built by [Software Store](https://softwarestore.dev/)';
 
     public function up(): void
     {
@@ -37,4 +37,3 @@ return new class extends Migration
             ]);
     }
 };
-

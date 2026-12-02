@@ -10,35 +10,53 @@ import { toast } from './Toast';
 import ThemeToggle from './ThemeToggle';
 
 /**
- * Turn any http(s) URL inside the closing note into a clickable external link,
- * displaying the bare host/path so credits such as "Built by https://softwarestore.dev/"
- * read cleanly while keeping plain-text notes untouched.
+ * Render the optional closing note, turning markdown links such as
+ * "[Software Store](https://softwarestore.dev/)" or bare http(s) URLs into
+ * external anchor tags while keeping plain-text notes untouched.
  */
 const renderFooterNote = (note) =>
-    note.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
-        if (!/^https?:\/\//i.test(part)) {
-            return part;
-        }
+    note
+        .split(/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s]+)/g)
+        .map((part, index) => {
+            const mdLink = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
 
-        const match = part.match(/^(https?:\/\/[^\s]+?)([.,;:!?)]*)$/);
-        const href = match ? match[1] : part;
-        const trailing = match ? match[2] : '';
-        const label = href.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+            if (mdLink) {
+                return (
+                    <a
+                        key={index}
+                        href={mdLink[2]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="footer-note-link"
+                    >
+                        {mdLink[1]}
+                    </a>
+                );
+            }
 
-        return (
-            <React.Fragment key={index}>
-                <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="footer-note-link"
-                >
-                    {label}
-                </a>
-                {trailing}
-            </React.Fragment>
-        );
-    });
+            if (!/^https?:\/\//i.test(part)) {
+                return part;
+            }
+
+            const match = part.match(/^(https?:\/\/[^\s]+?)([.,;:!?)]*)$/);
+            const href = match ? match[1] : part;
+            const trailing = match ? match[2] : '';
+            const label = href.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+
+            return (
+                <React.Fragment key={index}>
+                    <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="footer-note-link"
+                    >
+                        {label}
+                    </a>
+                    {trailing}
+                </React.Fragment>
+            );
+        });
 
 /**
  * Reusable Site Footer Component (SSOT).

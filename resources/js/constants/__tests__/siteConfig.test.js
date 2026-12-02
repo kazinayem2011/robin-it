@@ -16,7 +16,8 @@ describe('siteConfig', () => {
             sales_email: 'sales@robinscomputer.com.bd',
             service_center_address: 'Multiplan Center, Dhaka-1205',
             site_address: 'Level 4, IDB Bhaban, Agargaon, Dhaka-1207',
-            footer_note: 'Built by https://softwarestore.dev/',
+            footer_note:
+                'Built by [Software Store](https://softwarestore.dev/)',
         });
     });
 
@@ -93,7 +94,7 @@ describe('siteConfig', () => {
         setSiteSettings({ site_name: 'Acme Tech' });
 
         expect(siteConfig.footerNote).toBe(
-            'Built by https://softwarestore.dev/',
+            'Built by [Software Store](https://softwarestore.dev/)',
         );
     });
 

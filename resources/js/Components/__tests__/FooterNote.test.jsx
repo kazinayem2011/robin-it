@@ -30,18 +30,20 @@ describe('Footer closing note', () => {
     beforeEach(() => {
         setSiteSettings({
             site_legal_name: 'Robins Computer',
-            footer_note: 'Built by https://softwarestore.dev/',
+            footer_note:
+                'Built by [Software Store](https://softwarestore.dev/)',
         });
     });
 
-    it('renders the developer credit URL as an external link', () => {
+    it('renders "Built by Software Store" with Software Store as an external link', () => {
         render(<Footer />);
 
-        const link = screen.getByRole('link', { name: 'softwarestore.dev' });
+        const link = screen.getByRole('link', { name: 'Software Store' });
 
         expect(link).toHaveAttribute('href', 'https://softwarestore.dev/');
         expect(link).toHaveAttribute('target', '_blank');
         expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+        expect(link.parentElement).toHaveTextContent(/Built by Software Store/);
     });
 
     it('keeps plain-text notes as plain text', () => {
@@ -53,7 +55,7 @@ describe('Footer closing note', () => {
             screen.getByText(/Assembled in Dhaka since 2009\./),
         ).toBeInTheDocument();
         expect(
-            screen.queryByRole('link', { name: /softwarestore\.dev/i }),
+            screen.queryByRole('link', { name: /Software Store/i }),
         ).not.toBeInTheDocument();
     });
 
@@ -63,7 +65,7 @@ describe('Footer closing note', () => {
         render(<Footer />);
 
         expect(
-            screen.queryByRole('link', { name: /softwarestore\.dev/i }),
+            screen.queryByRole('link', { name: /Software Store/i }),
         ).not.toBeInTheDocument();
     });
 });
