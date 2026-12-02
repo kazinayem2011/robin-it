@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
@@ -99,5 +100,28 @@ describe('BrandMarquee', () => {
         const { container } = render(<BrandMarquee />);
 
         expect(container).toBeEmptyDOMElement();
+    });
+
+    /*
+     * Plain `repeat(N, 1fr)` lets long wordmarks ("Robin IT Signature",
+     * "Western Digital") stretch their grid column past the wrapper width and
+     * clip the rightmost pills inside `overflow: hidden`.
+     */
+    it('bounds every brand grid track with minmax(0, 1fr) and shrinks pills cleanly', () => {
+        const css = readFileSync('resources/js/Pages/Welcome.css', 'utf8');
+        const gridDecls = [
+            ...css.matchAll(
+                /\.brands-logo-row\s*\{[^}]*grid-template-columns:\s*([^;]+);/g,
+            ),
+        ].map((match) => match[1].trim());
+
+        expect(gridDecls.length).toBeGreaterThanOrEqual(3);
+        for (const decl of gridDecls) {
+            expect(decl).toMatch(/minmax\(0,\s*1fr\)/);
+        }
+
+        const pillRule = css.match(/\.brand-logo-pill\s*\{([^}]+)\}/)?.[1];
+
+        expect(pillRule).toMatch(/min-width:\s*0/);
     });
 });

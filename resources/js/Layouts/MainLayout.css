@@ -1292,6 +1292,18 @@
     color: var(--text-muted);
 }
 
+.footer-note-link {
+    color: var(--text-on-accent);
+    opacity: 0.85;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: opacity var(--transition-fast);
+}
+
+.footer-note-link:hover {
+    opacity: 1;
+}
+
 /* ── Mobile Menu Trigger Buttons ────────────────────────────────────────── */
 .header-brand-box {
     display: flex;

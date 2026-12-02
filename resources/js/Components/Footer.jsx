@@ -10,6 +10,37 @@ import { toast } from './Toast';
 import ThemeToggle from './ThemeToggle';
 
 /**
+ * Turn any http(s) URL inside the closing note into a clickable external link,
+ * displaying the bare host/path so credits such as "Built by https://softwarestore.dev/"
+ * read cleanly while keeping plain-text notes untouched.
+ */
+const renderFooterNote = (note) =>
+    note.split(/(https?:\/\/[^\s]+)/g).map((part, index) => {
+        if (!/^https?:\/\//i.test(part)) {
+            return part;
+        }
+
+        const match = part.match(/^(https?:\/\/[^\s]+?)([.,;:!?)]*)$/);
+        const href = match ? match[1] : part;
+        const trailing = match ? match[2] : '';
+        const label = href.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+
+        return (
+            <React.Fragment key={index}>
+                <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="footer-note-link"
+                >
+                    {label}
+                </a>
+                {trailing}
+            </React.Fragment>
+        );
+    });
+
+/**
  * Reusable Site Footer Component (SSOT).
  * Encapsulates Trust Badges, 5-Column Navigation Links, Newsletter Signup, and Payment/Copyright Bar.
  */
@@ -287,9 +318,9 @@ export const Footer = () => {
                     <p className="copyright-text">
                         &copy; {new Date().getFullYear()} {siteConfig.legalName}
                         . All Rights Reserved.
-                        {siteConfig.footerNote
-                            ? ` ${siteConfig.footerNote}`
-                            : ''}
+                        {siteConfig.footerNote ? (
+                            <> {renderFooterNote(siteConfig.footerNote)}</>
+                        ) : null}
                     </p>
 
                     {/*

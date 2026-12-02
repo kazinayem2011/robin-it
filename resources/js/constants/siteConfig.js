@@ -26,7 +26,7 @@ const FALLBACKS = {
     supportEmail: 'support@robinscomputer.com.bd',
     headOffice: 'Level 4, IDB Bhaban, Agargaon, Dhaka-1207',
     serviceCenter: 'Multiplan Center, Dhaka-1205',
-    footerNote: 'Built with Precision & Care.',
+    footerNote: 'Built by https://softwarestore.dev/',
     logoSrc: '/images/logo.png',
     logoDarkSrc: '/images/logo-dark.png',
 };

@@ -181,7 +181,7 @@ export default function AdminSettings({
              * back every time the page loaded.
              */
             footer_note:
-                initialMap.footer_note ?? 'Built with Precision & Care.',
+                initialMap.footer_note ?? 'Built by https://softwarestore.dev/',
             announcement_text:
                 initialMap.announcement_text ||
                 '⚡ Ramadan Tech Fest: Up to 15% Instant Discount on All Genuine Builds! Cash on Delivery Nationwide.',
@@ -594,7 +594,7 @@ export default function AdminSettings({
                                         label="Footer Closing Note"
                                         name="footer_note"
                                         formik={formik}
-                                        placeholder="Built with Precision & Care."
+                                        placeholder="Built by https://softwarestore.dev/"
                                     />
                                     <small className="admin-field-hint">
                                         Follows &ldquo;All Rights

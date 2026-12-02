@@ -16,7 +16,7 @@ describe('siteConfig', () => {
             sales_email: 'sales@robinscomputer.com.bd',
             service_center_address: 'Multiplan Center, Dhaka-1205',
             site_address: 'Level 4, IDB Bhaban, Agargaon, Dhaka-1207',
-            footer_note: 'Built with Precision & Care.',
+            footer_note: 'Built by https://softwarestore.dev/',
         });
     });
 
@@ -92,7 +92,9 @@ describe('siteConfig', () => {
     it('keeps the default footer note when the key is absent', () => {
         setSiteSettings({ site_name: 'Acme Tech' });
 
-        expect(siteConfig.footerNote).toBe('Built with Precision & Care.');
+        expect(siteConfig.footerNote).toBe(
+            'Built by https://softwarestore.dev/',
+        );
     });
 
     it('builds the logo alt text from the current name and tagline', () => {
