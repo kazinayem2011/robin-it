@@ -157,3 +157,61 @@ Plus re-upload `public/build` if any frontend file changed.
   `queue:health` starts reporting a growing pending count that never clears,
   the host is the bottleneck and it is time for a VPS.
 - **No Node at runtime.** Build locally; nothing on the server needs it.
+
+## Migrating an existing live store (Namecheap → Hostinger hPanel)
+
+To move `robinscomputer.com` without losing products, uploaded images, or
+encrypted SMTP settings:
+
+1. **Back up Namecheap first (SSH port `21098`):**
+   ```bash
+   ssh -p 21098 robicxns@server178.web-hosting.com
+   cd ~/robin-it
+   mysqldump -u robicxns_robinit -p robicxns_robinit > ~/robinit-backup.sql
+   tar -czf ~/robinit-storage.tar.gz storage/app/public
+   ```
+   Download `~/robinit-backup.sql`, `~/robinit-storage.tar.gz`, and `~/robin-it/.env`.
+   **Keep the exact same `APP_KEY`** from `.env` — encrypted SMTP credentials in
+   `site_settings` will not decrypt if a new key is generated.
+
+2. **Prepare Hostinger (hPanel + SSH port `65002`):**
+   - Add `robinscomputer.com` in hPanel and set **PHP 8.4** under *Advanced → PHP Configuration*.
+   - Enable SSH (*Advanced → SSH Access*, port `65002`) and add your GitHub deploy public key.
+   - Create a MySQL database & user (*Databases → Management*) and import `robinit-backup.sql`.
+   - Create the app folder outside `public_html` and symlink `public_html` to `robin-it/public`:
+     ```bash
+     mkdir -p ~/domains/robinscomputer.com/robin-it/storage/app/public
+     tar -xzf ~/robinit-storage.tar.gz -C ~/domains/robinscomputer.com/robin-it/
+     cd ~/domains/robinscomputer.com
+     mv public_html public_html.bak
+     ln -s ~/domains/robinscomputer.com/robin-it/public public_html
+     ```
+   - Upload `.env` to `~/domains/robinscomputer.com/robin-it/.env` with the new
+     `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, the **original `APP_KEY`**, and:
+     ```dotenv
+     QUEUE_RUN_VIA_SCHEDULER=true
+     QUEUE_SCHEDULER_MAX_SECONDS=55
+     QUEUE_STALLED_AFTER=300
+     ```
+
+3. **Update GitHub Actions (`production` environment):**
+   - **Secrets:** update `SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`, and
+     `DEPLOY_PATH` (`/home/uXXXXXX/domains/robinscomputer.com/robin-it`).
+   - **Variables:** set `SSH_PORT` = `65002`, and `PHP_BIN` = `/usr/bin/php8.4`
+     (check `which php8.4` over SSH).
+
+4. **Deploy, link storage & add cron:**
+   - Run **Actions → Deploy → Run workflow** on `dev`.
+   - Over SSH once after the first deploy:
+     ```bash
+     cd ~/domains/robinscomputer.com/robin-it
+     /usr/bin/php8.4 artisan storage:link
+     /usr/bin/php8.4 artisan queue:health
+     ```
+   - In hPanel (*Advanced → Cron Jobs*), add the 1-minute scheduler cron:
+     ```cron
+     * * * * * cd /home/uXXXXXX/domains/robinscomputer.com/robin-it && /usr/bin/php8.4 artisan schedule:run >> /dev/null 2>&1
+     ```
+
+5. **Cut over DNS:**
+   - Update the `A` record for `robinscomputer.com` (and `www` if not a CNAME) in Cloudflare to Hostinger's IP, then verify SSL and place a test order.
